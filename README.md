@@ -1,153 +1,84 @@
-# DevConnect - Lab 01
+# DevConnect API (Lab 01)
 
-## Group
-Group C
+Group: Group C
+Postman Collection: [DevConnect_Lab01.postman_collection.json](./postman/DevConnect_Lab01.postman_collection.json)
 
-## Project Description
+## Setup & Database Configuration
 
-DevConnect is a Spring Boot REST API application that manages developer profiles and collaborative projects.
+1. Make sure PostgreSQL is running on `localhost:5432`.
+2. Create the database and user:
 
-This lab implements the Developer and Project modules using Spring Boot, Java, PostgreSQL, Spring Data JPA and DTOs.
+```sql
+CREATE DATABASE devconnect;
+CREATE USER devconnect_user WITH PASSWORD 'your_password';
+GRANT ALL PRIVILEGES ON DATABASE devconnect TO devconnect_user;
+GRANT ALL ON SCHEMA public TO devconnect_user;
+```
 
-## Technologies Used
+3. Provide database credentials locally using either environment variables or a gitignored `src/main/resources/application-local.properties` file:
 
-- Java 17
-- Spring Boot
-- Spring Data JPA
-- Hibernate
-- PostgreSQL
-- Maven
-- Postman
+```bash
+export DB_URL=jdbc:postgresql://localhost:5432/devconnect
+export DB_USERNAME=devconnect_user
+export DB_PASSWORD=your_password
+```
 
-## Prerequisites
+4. Build and run the application:
 
-- Java JDK 17 or newer
-- PostgreSQL
-- Git
-- Postman (for API testing)
+```bash
+mvn test
+mvn spring-boot:run
+```
 
-## Database Setup
+The server runs on `http://127.0.0.1:8000`.
 
-Create a PostgreSQL database named:
+## Endpoints
 
-`devconnectc`
+### Health
+- `GET /health`
+- `GET /api/v1/status`
 
-Configure the following environment variables before running the application:
+### Developer (`/api/v1/developer`)
+| Method | Endpoint | Description | Responses |
+|---|---|---|---|
+| `POST` | `/api/v1/developer` | Create a developer | `201`, `400`, `404`, `409` |
+| `GET` | `/api/v1/developer` | List all developers | `200` |
+| `GET` | `/api/v1/developer/{id}` | Get developer by ID | `200`, `404` |
+| `PUT` | `/api/v1/developer/{id}` | Full update of developer | `200`, `400`, `404`, `409` |
+| `PATCH` | `/api/v1/developer/{id}` | Partial update of developer | `200`, `400`, `404`, `409` |
+| `GET` | `/api/v1/developer/search?skill=...` | Search developers by skill | `200` |
 
-- DB_URL
-- DB_USERNAME
-- DB_PASSWORD
+### Project (`/api/v1/project`)
+| Method | Endpoint | Description | Responses |
+|---|---|---|---|
+| `POST` | `/api/v1/project` | Create a project | `201`, `400`, `404`, `409` |
+| `GET` | `/api/v1/project` | List all projects | `200` |
+| `GET` | `/api/v1/project/{id}` | Get project by ID | `200`, `404` |
+| `PUT` | `/api/v1/project/{id}` | Full update of project | `200`, `400`, `404`, `409` |
+| `PATCH` | `/api/v1/project/{id}` | Partial update of project | `200`, `400`, `404`, `409` |
+| `GET` | `/api/v1/project/search?tech=...` (or `?skill=...`) | Search projects by skill | `200`, `400` |
+| `GET` | `/api/v1/project/developer/{developerId}` | Get projects for a developer (owner or member) | `200`, `404` |
 
-Example JDBC URL:
+## DTOs & Update Behavior
 
-`jdbc:postgresql://localhost:5432/devconnectc`
+### Developer DTOs
+- `CreateDeveloperRequestDTO`: `name`, `email`, `phoneNumber`, `bio`, `city`, `linkedInURL`, `githubInURL`, `yearsOfExperience`, `skillIds`, `skills`.
+- `UpdateDeveloperRequestDTO` (PUT): Replaces all editable fields; omitted optional fields (`city`, `linkedInURL`, `githubInURL`, `yearsOfExperience`, `skills`) are reset to null/empty while preserving `developerId`, `createdAt`, `ownedProjects`, and `enrolledProjects`.
+- `PatchDeveloperRequestDTO` (PATCH): Updates only non-null fields. Omitted fields and explicit `null` values in JSON are ignored so existing DB values are preserved.
+- `DeveloperResponseDTO`: `developerId`, `name`, `email`, `phoneNumber`, `bio`, `city`, `linkedInURL`, `githubInURL`, `yearsOfExperience`, `skills` (`skillsId`, `name`, `category`), `ownedProjects` (`projectId`, `title`, `status`), `enrolledProjects` (`projectId`, `title`, `status`, `memberRole`, `joinedAt`), `createdAt`, `updatedAt`.
 
-Do not commit database passwords or credentials.
+### Project DTOs
+- `CreateProjectRequestDTO`: `title`, `description`, `status` (defaults to `OPEN`), `ownerId`, `members` (`developerId`, `memberRole`). The owner is added as `OWNER` in `members` if not already provided.
+- `UpdateProjectRequestDTO` (PUT): Replaces `title`, `description`, `status`, `ownerId`, and `members`, preserving `projectId` and `createdAt`.
+- `PatchProjectRequestDTO` (PATCH): Updates only non-null fields. Omitted fields and explicit `null` values preserve existing DB values.
+- `ProjectResponseDTO`: `projectId`, `title`, `description`, `status`, `owner` (`developerId`, `name`, `email`), `members` (`id`, `developerId`, `developerName`, `memberRole`, `joinedAt`), `createdAt`, `updatedAt`.
 
-## Running the Application
+## Verification
 
-Open the project directory in VS Code.
+Tested against local PostgreSQL (`devconnect`) on `http://127.0.0.1:8000` using the Postman endpoints:
+- `mvn test` passes and Hibernate creates `developers`, `skills`, `developer_skills`, `projects`, and `project_members`.
+- Developer module: tested create (`201`), duplicate email/phone (`409`), missing fields (`400`), unknown skill ID (`404`), get all/by ID/unknown ID (`200`/`404`), PUT full update, PATCH partial update with omitted and explicit `null` fields, and skill search (matching and non-matching).
+- Project module: tested create (`201`), duplicate title/member (`409`), unknown owner (`404`), get all/by ID/unknown ID (`200`/`404`), PUT full update, PATCH partial update, skill search via `?tech=` and `?skill=`, and projects by developer ID (owner, member, developer with no projects, unknown developer ID `404`).
+- Restart persistence: stopped and restarted the application and confirmed all stored developers and projects remained persisted without recursive JSON output.
 
-Set the database environment variables in PowerShell, then execute:
-
-`.\mvnw.cmd clean test`
-
-To start the application:
-
-`.\mvnw.cmd spring-boot:run`
-
-The application runs on:
-
-`http://localhost:8080`
-
-## Developer API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/v1/developers | Create developer |
-| GET | /api/v1/developers | Retrieve all developers |
-| GET | /api/v1/developers/{id} | Retrieve developer by ID |
-| GET | /api/v1/developers/search?skill=Java | Search developers by skill |
-| PUT | /api/v1/developers/{id} | Full update |
-| PATCH | /api/v1/developers/{id} | Partial update |
-
-## Project API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | /api/v1/projects | Create project |
-| GET | /api/v1/projects | Retrieve all projects |
-| GET | /api/v1/projects/{projectId} | Retrieve project by ID |
-| GET | /api/v1/projects/search?skill=Java | Search projects by skill |
-| GET | /api/v1/projects/developer/{developerId} | Retrieve projects associated with a developer |
-| PUT | /api/v1/projects/{projectId} | Full update |
-| PATCH | /api/v1/projects/{projectId} | Partial update |
-
-## DTO Contracts
-
-### Developer
-
-Create and update requests support:
-
-- name
-- email
-- phoneNumber
-- bio
-- city
-- yearsOfExperience
-- githubUrl
-- linkedInUrl
-- skillIds
-
-Developer responses include server-generated IDs, timestamps and skill summaries.
-
-### Project
-
-Create and update requests support:
-
-- projectTitle
-- projectDescription
-- ownerDeveloperId
-- skills
-- techStackIds
-- gitHubUrl
-
-Project responses include project details, owner summary, tech-stack summaries and member developer IDs.
-
-## Update Behaviour
-
-PUT replaces the permitted editable fields.
-
-PATCH updates only supplied fields.
-
-Under the implemented PATCH contract, omitted and explicitly null fields remain unchanged. Empty arrays clear the corresponding collections.
-
-## Testing
-
-Testing was performed using Postman.
-
-The following operations were checked:
-
-- Developer creation, retrieval and listing
-- Developer full and partial updates
-- Developer skill search
-- Project creation, retrieval and listing
-- Project full and partial updates
-- Project skill search
-- Projects by developer ID
-- Unknown ID and applicable conflict cases
-- Database persistence across application restart
-- Response DTO structure
-
-See the Postman collection in the `postman` directory.
-
-## Repository Structure
-
-The application follows a layered architecture:
-
-- Controller
-- Service
-- Repository
-- Entity / Model
-- DTO
-
+Note: Bean Validation (`@Valid`), `@RestControllerAdvice` global exception handling, authentication, and pagination are not included as they are outside Lab 01 scope.

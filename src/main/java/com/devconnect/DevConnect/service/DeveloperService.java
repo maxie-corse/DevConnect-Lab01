@@ -9,35 +9,21 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DeveloperService {
-
-    /*
-    Retrieves all the developer profiles
-     */
+    /*Retrieves all the developer profiles*/
     List<DeveloperResponse> getAllDevelopers();
 
-    /*
-    Retrieves a developer profile by ID
-     */
+    /*Retrieves a developer profile by ID*/
     Optional<DeveloperResponse> getDeveloperById(Long id);
 
-    /*
-    Search developers by skill(Case-Sensitive)
-     */
+    /*Search developers by skill(Case-Sensitive)*/
     List<DeveloperResponse> getDeveloperBySkill(String skill);
 
-    /*
-    Create a new Developer Profile
-     */
+    /*Create a new Developer Profile*/
     DeveloperResponse createDeveloper(CreateDeveloperRequest createDeveloperRequest);
 
-    /*
-    Update the complete Developer Profile
-     */
+    /*Update the complete Developer Profile*/
     DeveloperResponse replaceDeveloper(Long id, UpdateDeveloperRequest updateDeveloperRequest);
 
-    /*
-    Partially update a developer profile
-     */
+    /*Partially update a developer profile*/
     DeveloperResponse updateDeveloper(Long id, PatchDeveloperRequest patchDeveloperRequest);
-
 }
