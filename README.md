@@ -1,7 +1,7 @@
 # DevConnect API (Lab 01)
 
-Group: Group C
-Postman Collection: [DevConnect_Lab01.postman_collection.json](./postman/DevConnect_Lab01.postman_collection.json)
+Group: Group B
+Postman Collection: [DevConnect_Lab01.postman_collection.json](./DevConnect_Lab01.postman_collection.json)
 
 ## Setup & Database Configuration
 

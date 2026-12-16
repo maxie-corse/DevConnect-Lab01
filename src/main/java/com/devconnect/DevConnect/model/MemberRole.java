@@ -1,7 +1,8 @@
 package com.devconnect.DevConnect.model;
 
-public enum ProjectMemberRole {
+public enum MemberRole {
+    OWNER,
     ADMIN,
     MENTOR,
-    MEMBER
+    CONTRIBUTOR
 }

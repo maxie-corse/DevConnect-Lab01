@@ -1,40 +1,25 @@
-
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.dto.project.CreateProjectRequest;
-import com.devconnect.DevConnect.dto.project.UpdateProjectRequest;
-import com.devconnect.DevConnect.dto.project.PatchProjectRequest;
-import com.devconnect.DevConnect.dto.project.ProjectResponse;
+import com.devconnect.DevConnect.dto.Project.CreateProjectRequestDTO;
+import com.devconnect.DevConnect.dto.Project.PatchProjectRequestDTO;
+import com.devconnect.DevConnect.dto.Project.ProjectResponseDTO;
+import com.devconnect.DevConnect.dto.Project.UpdateProjectRequestDTO;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface ProjectService {
 
-    // Retrieve all projects
-    List<ProjectResponse> getAllProjects();
+    List<ProjectResponseDTO> getAllProjects();
 
-    // Retrieve one project by ID
-    Optional<ProjectResponse> getProjectById(Long projectId);
+    ProjectResponseDTO getProjectByID(Long projectId);
 
-    // Search projects by skill
-    List<ProjectResponse> getProjectBySkill(String skill);
+    List<ProjectResponseDTO> getProjectsByTech(String tech);
 
-    // Retrieve projects associated with a developer
-    List<ProjectResponse> getProjectByDeveloperId(Long developerId);
+    List<ProjectResponseDTO> getProjectsByDeveloperId(Long developerId);
 
-    // Create a project
-    ProjectResponse createProject(CreateProjectRequest request);
+    ProjectResponseDTO addProject(CreateProjectRequestDTO request);
 
-    // Full update (PUT)
-    ProjectResponse replaceProject(
-            Long projectId,
-            UpdateProjectRequest request
-    );
+    ProjectResponseDTO replaceProject(Long projectId, UpdateProjectRequestDTO request);
 
-    // Partial update (PATCH)
-    ProjectResponse updateProject(
-            Long projectId,
-            PatchProjectRequest request
-    );
+    ProjectResponseDTO updateProject(Long projectId, PatchProjectRequestDTO request);
 }

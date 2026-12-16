@@ -1,41 +1,39 @@
-
 package com.devconnect.DevConnect.repository;
 
 import com.devconnect.DevConnect.model.Project;
-
+import com.devconnect.DevConnect.model.ProjectStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-public interface ProjectRepository
-        extends JpaRepository<Project, Long> {
+public interface ProjectRepository extends JpaRepository<Project, Long> {
 
-    // Search projects by project skill or tech-stack skill name
-    @Query("""
-        SELECT DISTINCT p
-        FROM Project p
-        LEFT JOIN p.skills projectSkill
-        LEFT JOIN p.techStack techSkill
-        WHERE LOWER(projectSkill) = LOWER(:skill)
-           OR LOWER(techSkill.name) = LOWER(:skill)
-        """)
-    List<Project> getProjectBySkill(
-            @Param("skill") String skill
-    );
+    Optional<Project> findByTitleIgnoreCase(String title);
 
-    // Find projects owned by OR joined by a particular developer
-    @Query("""
-        SELECT DISTINCT p
-        FROM Project p
-        LEFT JOIN p.members pm
-        WHERE p.projectOwner.id = :developerId
-           OR pm.developer.id = :developerId
-        """)
-    List<Project> getProjectByDeveloperId(
-            @Param("developerId") Long developerId
-    );
+    boolean existsByTitleIgnoreCase(String title);
+
+    boolean existsByTitleIgnoreCaseAndProjectIdNot(String title, Long projectId);
+
+    List<Project> findByOwnerDeveloperId(Long developerId);
+
+    List<Project> findByStatus(ProjectStatus status);
+
+    @Query("SELECT DISTINCT p FROM Project p " +
+            "LEFT JOIN p.owner o " +
+            "LEFT JOIN o.skills os " +
+            "LEFT JOIN p.members m " +
+            "LEFT JOIN m.developer md " +
+            "LEFT JOIN md.skills ms " +
+            "WHERE LOWER(os.name) = LOWER(:skillName) OR LOWER(ms.name) = LOWER(:skillName)")
+    List<Project> findProjectsBySkill(@Param("skillName") String skillName);
+
+    @Query("SELECT DISTINCT p FROM Project p " +
+            "LEFT JOIN p.members m " +
+            "WHERE p.owner.developerId = :developerId OR m.developer.developerId = :developerId")
+    List<Project> findProjectsByDeveloperId(@Param("developerId") Long developerId);
 }
